@@ -128,3 +128,76 @@ The current implementation is designed to prevent unnecessary database growth fr
 **A new login creates a session, but refreshing the token updates that same session.**
 
 This approach provides better session management, token revocation, and database efficiency for MarketHub.
+
+What does this model do?
+Field - Purpose
+user  :Identifies the logged-in user
+refreshTokenHash  :Stores a hash, never the raw refresh token
+expiresAt	:Defines session expiration
+revokedAt	:Records whether the session was revoked
+lastUsedAt	:Tracks session activity
+userAgent	:Records the client's browser information
+ipAddress	:Records the client's IP address
+
+'''Important security decision: We store only a hash of the refresh token. If someone obtains a database dump, they won't immediately obtain usable refresh tokens.'''
+
+What are we building?
+When an access token expires, the frontend can send its refresh token to the backend. The backend will:
+1. Verify the refresh token.
+2. Find its session in MongoDB.
+3. Check whether the token is still valid.
+4. Generate a new access token and refresh token.
+5. Replace the old refresh-token hash in MongoDB.
+6. Send the new tokens through HttpOnly cookies
+
+Verify cookies
+Open Postman → Cookies → localhost.
+after the logout the section token are get removed 
+The accessToken and refreshToken cookies should be cleared.
+
+Verify MongoDB
+Return to your sessions collection.
+
+Find the same session document.
+
+Before logout:
+{
+  "revokedAt": null
+}
+
+
+After logout:
+{
+  "revokedAt": "2026-12-15T..."
+}
+
+
+The document should still exist; logout revokes it rather than deleting it.
+
+# Understand what this middleware does
+Whenever a protected API receives a request:
+1. It reads the access token from the HttpOnly cookie.
+2. Verifies the JWT signature and expiration.
+3. Extracts the user ID from the token.
+4. Finds the user in MongoDB.
+5. Checks whether the account is active.
+6. Attaches the user to req.user.
+7. Allows the request to continue using next().
+Important security note: This middleware checks the access token and user status, but does not check whether the associated session has been revoked. Because access tokens are stateless, a revoked session's access token can remain usable until expiry. We'll address that separately when tightening session invalidation.
+
+# Link access tokens to sessions
+We'll make three small changes:
+1. Add the session ID (sid) to access tokens during login.
+2. Add the same sid when issuing access tokens during refresh.
+3. Check the session's validity in authentication middleware.
+
+Why this change matters
+Previously:
+
+Logout → Refresh session revoked → Existing access token might still work.
+
+Now:
+
+Logout → Refresh session revoked → Existing access token rejected on the next protected request.
+
+The trade-off is that every protected request now performs an additional MongoDB session lookup. This is a reasonable security trade-off for our current MVP.

@@ -19,6 +19,9 @@ build/
 # Logs
 *.log
 npm-debug.log*
+docs/log
+docs/session-management.md
+
 
 # Testing
 coverage/
