@@ -7,13 +7,12 @@ export const notFound = (req, res, next) => {
 };
 
 export const errorHandler = (error, req, res, next) => {
+  console.error("BACKEND ERROR:", error);
+
   const statusCode = error.statusCode || 500;
 
   res.status(statusCode).json({
     success: false,
-    message:
-      statusCode === 500
-        ? "Internal server error"
-        : error.message,
+    message: error.message || "Internal server error",
   });
 };
