@@ -3,10 +3,12 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
-import rateLimit from "express-rate-limit";
-
+import { rateLimit } from "express-rate-limit";
 import healthRoutes from "./routes/health.routes.js";
 import { notFound, errorHandler } from "./middleware/error.middleware.js";
+import authRoutes from "./modules/auth/auth.routes.js";
+
+
 
 const app = express();
 
@@ -40,7 +42,10 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/v1/health", healthRoutes);
+app.use("/api/v1/auth", authRoutes);
 
+
+app.use(cookieParser());
 app.use(notFound);
 app.use(errorHandler);
 
