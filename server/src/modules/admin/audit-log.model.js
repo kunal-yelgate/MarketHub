@@ -14,6 +14,7 @@ const auditLogSchema = new mongoose.Schema(
       enum: [
         "USER_STATUS_UPDATED",
         "USER_ROLE_UPDATED",
+        "SELLER_APPLICATION_REJECTED",
       ],
       required: true,
     },
