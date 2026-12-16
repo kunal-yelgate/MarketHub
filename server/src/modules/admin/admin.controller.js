@@ -371,6 +371,7 @@ export const getAuditLogs = async (req, res, next) => {
     const allowedActions = [
       "USER_STATUS_UPDATED",
       "USER_ROLE_UPDATED",
+      "SELLER_APPLICATION_REJECTED",
     ];
 
     const filter = {};
