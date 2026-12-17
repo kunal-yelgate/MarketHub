@@ -38,6 +38,28 @@ const apiLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+const resendVerificationLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many verification email requests. Please try again later.",
+  },
+});
+
+const verifyEmailLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many verification attempts. Please try again later.",
+  },
+});
+
 app.use("/api", apiLimiter);
 
 app.get("/", (req, res) => {
@@ -48,6 +70,17 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/v1/health", healthRoutes);
+
+app.use(
+  "/api/v1/auth/resend-verification",
+  resendVerificationLimiter
+);
+
+app.use(
+  "/api/v1/auth/verify-email",
+  verifyEmailLimiter
+);
+
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/admin", adminRoutes);
 app.use("/api/v1/sellers", sellerRoutes);

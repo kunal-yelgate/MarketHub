@@ -35,6 +35,17 @@ const userSchema = new mongoose.Schema(
       default: false,
     },
 
+    emailVerificationTokenHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+
+    emailVerificationExpiresAt: {
+      type: Date,
+      default: null,
+    },
+
     accountStatus: {
       type: String,
       enum: ["active", "suspended", "blocked"],
