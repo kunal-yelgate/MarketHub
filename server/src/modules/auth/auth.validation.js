@@ -11,3 +11,11 @@ export const loginSchema = z.object({
   email: z.string().trim().email().toLowerCase(),
   password: z.string().min(1).max(72),
 }).strict();
+
+export const verifyEmailSchema = z.object({
+  token: z.string().min(1).max(256),
+}).strict();
+
+export const resendVerificationSchema = z.object({
+  email: z.string().trim().email().toLowerCase(),
+}).strict();

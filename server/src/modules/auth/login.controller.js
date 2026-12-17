@@ -43,7 +43,13 @@ export const loginUser = async (req, res, next) => {
         message: "Invalid email or password.",
       });
     }
-
+    // Prevent unverified users from logging in
+    if (!user.isEmailVerified) {
+      return res.status(403).json({
+        success: false,
+        message: "Please verify your email before logging in.",
+      });
+    }
     if (user.accountStatus !== "active") {
       return res.status(403).json({
         success: false,
